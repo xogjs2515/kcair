@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>포네틱 & 항공(운항·정비) 훈련용 퀴즈</title>
+<style>
+  :root {
+    --bg-dark: #020617;
+    --bg-panel: #0f172a;
+    --accent: #f97316;
+    --accent-soft: #fed7aa;
+    --accent-strong: #ea580c;
+    --text-main: #f9fafb;
+    --text-muted: #9ca3af;
+    --border-soft: #1e293b;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0;
+    min-height:100vh;
+    font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
+    color: var(--text-main);
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:24px;
+  }
+  .shell {
+    width:100%;
+    max-width:520px;
+    background: var(--bg-panel);
+    border-radius:26px;
+    box-shadow:0 18px 35px rgba(0,0,0,.55);
+    padding:18px 16px 20px;
+    border:1px solid rgba(148,163,184,.4);
+  }
+  .top-bar {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:12px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:rgba(15,23,42,.95);
+    border:1px solid rgba(51,65,85,.95);
+  }
+  .dots { display:flex; gap:5px; }
+  .dot { width:10px; height:10px; border-radius:999px; }
+  .dot.red { background:#f97373; }
+  .dot.yellow { background:#facc15; }
+  .dot.green { background:#4ade80; }
+  .url-pill {
+    flex:1;
+    font-size:12px;
+    padding:4px 10px;
+    border-radius:999px;
+    background:#020617;
+    color:#e5e7eb;
+    border:1px solid rgba(55,65,81,.9);
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+  }
+
+  header {
+    padding:8px 4px 4px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  h1 {
+    margin:0;
+    font-size:20px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  h1 span.logo {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:30px;height:30px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#38bdf8,#6366f1);
+    font-size:18px;
+  }
+  .subtitle {
+    font-size:13px;
+    color:var(--text-muted);
+  }
+
+  .row {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin:6px 0;
+  }
+
+  select, input, button {
+    font-size:14px;
+  }
+  .pill-label {
+    font-size:11px;
+    color:var(--text-muted);
+    padding:3px 9px;
+    border-radius:999px;
+    border:1px solid var(--border-soft);
+    background:rgba(15,23,42,.9);
+  }
+  .select-pill {
+    border-radius:999px;
+    border:1px solid var(--border-soft);
+    background:#020617;
+    color:var(--text-main);
+    padding:6px 10px;
+  }
+  .select-pill:focus {
+    outline:none;
+    border-color:var(--accent-soft);
+    box-shadow:0 0 0 1px rgba(248,250,252,.25);
+  }
+
+  .btn {
+    border:none;
+    border-radius:999px;
+    padding:7px 13px;
+    font-weight:500;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    background:#111827;
+    color:var(--text-main);
+    border:1px solid rgba(55,65,81,.9);
+    transition:.12s transform,.12s box-shadow,.12s background,.12s border-color;
+  }
+  .btn-primary {
+    background:linear-gradient(135deg,var(--accent),var(--accent-strong));
+    border-color:var(--accent-strong);
+    color:#111827;
+    box-shadow:0 4px 12px rgba(234,88,12,.45);
+  }
+  .btn-ghost {
+    background:rgba(15,23,42,.95);
+  }
+  .btn:hover {
+    transform:translateY(-1px);
+    box-shadow:0 4px 10px rgba(15,23,42,.6);
+  }
+  .btn:active {
+    transform:translateY(0);
+    box-shadow:none;
+  }
+
+  .card {
+    border-radius:20px;
+    background:radial-gradient(circle at top,#1e293b,#020617);
+    border:1px solid var(--border-soft);
+    padding:14px 12px 14px;
+    margin-top:10px;
+  }
+  .question-area {
+    border-radius:18px;
+    background:rgba(15,23,42,.96);
+    border:1px dashed rgba(148,163,184,.5);
+    padding:14px;
+    margin-top:6px;
+  }
+  .question {
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:1px;
+    text-align:center;
+    min-height:36px;
+  }
+  .subinfo {
+    font-size:11px;
+    color:var(--text-muted);
+    margin-top:4px;
+    text-align:center;
+    min-height:16px;
+  }
+  .muted { color:var(--text-muted); }
+
+  #answer {
+    width:100%;
+    border-radius:999px;
+    border:1px solid var(--border-soft);
+    background:#020617;
+    color:var(--text-main);
+    padding:9px 12px;
+  }
+  #answer::placeholder {
+    color:#6b7280;
+  }
+  #answer:focus {
+    outline:none;
+    border-color:var(--accent-soft);
+    box-shadow:0 0 0 1px rgba(248,250,252,.22);
+  }
+
+  #feedback {
+    font-size:13px;
+    margin-top:6px;
+  }
+  .ok { color:#4ade80; font-weight:600; }
+  .bad { color:#f97373; font-weight:600; }
+
+  #timer {
+    font-size:12px;
+    padding:3px 9px;
+    border-radius:999px;
+    background:rgba(15,23,42,.9);
+    border:1px solid rgba(55,65,81,.9);
+  }
+  #combo {
+    font-size:12px;
+    color:#a5b4fc;
+  }
+
+  details {
+    margin-top:8px;
+    font-size:12px;
+  }
+  summary {
+    cursor:pointer;
+    list-style:none;
+  }
+  summary::marker, summary::-webkit-details-marker { display:none; }
+  summary span {
+    padding:4px 10px;
+    border-radius:999px;
+    background:#020617;
+    border:1px solid var(--border-soft);
+  }
+
+  table {
+    border-collapse:collapse;
+    width:100%;
+    font-size:11px;
+    margin-top:8px;
+  }
+  th, td {
+    padding:4px 5px;
+    border-bottom:1px solid rgba(30,64,175,.35);
+  }
+  th {
+    text-align:left;
+    color:#e5e7eb;
+  }
+  td {
+    color:#cbd5f5;
+  }
+  .tag {
+    font-size:10px;
+    border-radius:999px;
+    padding:2px 6px;
+    background:#0f172a;
+    border:1px solid #1f2937;
+    color:#e5e7eb;
+  }
+
+  @media (max-width:480px){
+    body { padding:12px; }
+    .shell { padding:14px 10px 16px; }
+    .question { font-size:26px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top-bar">
+    <div class="dots">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+    </div>
+    <div class="url-pill">https://phonetic-training.local/</div>
+  </div>
+
+  <header>
+    <h1><span class="logo">🎮</span>포네틱 & 항공(운항·정비) 훈련 게임</h1>
+    <div class="subtitle">
+      NATO 포네틱 + 숫자 + 문자·숫자 코드 + 항공운항 40개 + 정비 40개 · TTS 듣기 포함
+    </div>
+
+    <div class="row">
+      <span class="pill-label">모드</span>
+      <select id="mode" class="select-pill">
+        <option value="alphaWordToLetter">알파벳/숫자: 단어 → 기호</option>
+        <option value="alphaLetterToWord">알파벳/숫자: 기호 → 단어</option>
+        <option value="alphaListening">알파벳/숫자: 듣기 퀴즈</option>
+        <option value="alphaSpeed">알파벳/숫자: 스피드 (60초)</option>
+        <option value="codeSymbolToPhon">코드(문자+숫자): 코드 → 포네틱</option>
+        <option value="codePhonToSymbol">코드(문자+숫자): 포네틱 → 코드</option>
+        <option value="codeListening">코드(문자+숫자): 듣기 퀴즈</option>
+        <option value="codeSpeed">코드(문자+숫자): 스피드 (60초)</option>
+        <option value="aviTermToPhon">항공(운항·정비): 용어 → 포네틱</option>
+        <option value="aviPhonToTerm">항공(운항·정비): 포네틱 → 용어</option>
+        <option value="aviListening">항공(운항·정비): 듣기 퀴즈</option>
+        <option value="aviationSpeed">항공(운항·정비): 스피드 (60초)</option>
+      </select>
+
+      <span class="pill-label">TTS 속도</span>
+      <input type="range" id="rate" min="0.7" max="1.6" step="0.1" value="1.0">
+      <span id="rateLabel" class="pill-label">1.0x</span>
+
+      <label class="pill-label" style="display:flex;align-items:center;gap:4px;">
+        <input type="checkbox" id="noiseToggle">
+        노이즈
+      </label>
+    </div>
+
+    <div class="row">
+      <button class="btn btn-ghost" id="speakBtn">🔊 다시 듣기</button>
+      <button class="btn btn-primary" id="startBtn">▶ 시작 / 다음</button>
+      <button class="btn btn-ghost" id="resetBtn">↺ 초기화</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between;">
+      <div style="font-size:12px;">
+        문항 유형: <span id="promptType">–</span><br>
+        <span class="muted">카테고리: <span id="categoryLabel">–</span></span>
+      </div>
+      <div style="font-size:12px;">
+        점수 <b id="score">0</b> / 시도 <b id="tries">0</b><br>
+        <span id="combo"></span>
+      </div>
+      <div id="timer">⏱ 60</div>
+    </div>
+
+    <div class="question-area">
+      <div id="question" class="question">시작 버튼을 눌러 주세요</div>
+      <div id="subInfo" class="subinfo"></div>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+      <input id="answer" type="text"
+             placeholder="정답 입력 후 Enter 또는 '정답' 버튼을 누르세요">
+      <button class="btn btn-primary" id="submitBtn">정답</button>
+    </div>
+    <div id="feedback" class="muted"></div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary><span>📜 NATO 포네틱 + 숫자 + 항공(운항·정비) 용어 목록</span></summary>
+      <div id="table"></div>
+    </details>
+    <div style="font-size:11px;margin-top:6px;color:#9ca3af;">
+      ※ iPhone Safari에서는 음성 재생 전에 화면을 한 번 탭해야 할 수 있습니다. (무음 모드 해제)
+    </div>
+  </section>
+</div>
+
+<script>
+/* ===== 1. 알파벳 + 숫자 포네틱 ===== */
+const PHONETIC = [
+  ["A","Alpha"],["B","Bravo"],["C","Charlie"],["D","Delta"],["E","Echo"],["F","Foxtrot"],
+  ["G","Golf"],["H","Hotel"],["I","India"],["J","Juliett"],["K","Kilo"],["L","Lima"],
+  ["M","Mike"],["N","November"],["O","Oscar"],["P","Papa"],["Q","Quebec"],["R","Romeo"],
+  ["S","Sierra"],["T","Tango"],["U","Uniform"],["V","Victor"],["W","Whiskey"],
+  ["X","X-ray"],["Y","Yankee"],["Z","Zulu"],
+  ["0","Zero"],["1","One"],["2","Two"],["3","Tree"],["4","Fower"],
+  ["5","Fife"],["6","Six"],["7","Seven"],["8","Eight"],["9","Niner"]
+];
+const PHONETIC_MAP = {};
+PHONETIC.forEach(([sym, word]) => { PHONETIC_MAP[sym] = word; });
+
+/* ===== 2. 항공 운항·정비 용어 (요청대로 실제 용어 80개) ===== */
+const AVIATION_TERMS = [
+  // 운항 40개
+  {term:"ATIS",desc:"Automatic Terminal Information Service (공항 자동 정보 방송)",phon:["Alpha","Tango","India","Sierra"],category:"운항"},
+  {term:"VFR",desc:"Visual Flight Rules (시각비행규칙)",phon:["Victor","Foxtrot","Romeo"],category:"운항"},
+  {term:"IFR",desc:"Instrument Flight Rules (계기비행규칙)",phon:["India","Foxtrot","Romeo"],category:"운항"},
+  {term:"MAYDAY",desc:"국제 조난 호출 (가장 긴급)",phon:["Mike","Alpha","Yankee","Delta","Alpha","Yankee"],category:"운항"},
+  {term:"PAN PAN",desc:"긴급(위급 직전) 호출",phon:["Papa","Alpha","November","Papa","Alpha","November"],category:"운항"},
+  {term:"SQUAWK",desc:"트랜스폰더 코드 설정 요청",phon:["Sierra","Quebec","Uniform","Alpha","Whiskey","Kilo"],category:"운항"},
+  {term:"ROGER",desc:"메시지 수신 확인",phon:["Romeo","Oscar","Golf","Echo","Romeo"],category:"운항"},
+  {term:"WILCO",desc:"Will Comply (지시에 따르겠다)",phon:["Whiskey","India","Lima","Charlie","Oscar"],category:"운항"},
+  {term:"RUNWAY",desc:"활주로",phon:["Romeo","Uniform","November","Whiskey","Alpha","Yankee"],category:"운항"},
+  {term:"TAXI",desc:"지상이동",phon:["Tango","Alpha","X-ray","India"],category:"운항"},
+  {term:"HOLD SHORT",desc:"지시된 지점 이전 정지",phon:["Hotel","Oscar","Lima","Delta","Sierra","Hotel","Oscar","Romeo","Tango"],category:"운항"},
+  {term:"LINE UP",desc:"활주로 진입 후 이륙 대기",phon:["Lima","India","November","Echo","Uniform","Papa"],category:"운항"},
+  {term:"GO AROUND",desc:"복행",phon:["Golf","Oscar","Alpha","Romeo","Oscar","Uniform","November","Delta"],category:"운항"},
+  {term:"FINAL",desc:"최종 접근 구간",phon:["Foxtrot","India","November","Alpha","Lima"],category:"운항"},
+  {term:"APPROACH",desc:"접근 관제 / 접근 절차",phon:["Alpha","Papa","Papa","Romeo","Oscar","Alpha","Charlie","Hotel"],category:"운항"},
+  {term:"DEPARTURE",desc:"출발(이륙 후) 관제",phon:["Delta","Echo","Papa","Alpha","Romeo","Tango","Uniform","Romeo","Echo"],category:"운항"},
+  {term:"FLIGHT LEVEL",desc:"표준 기압 기준 비행고도",phon:["Foxtrot","Lima","India","Golf","Hotel","Tango","Lima","Echo","Victor","Echo","Lima"],category:"운항"},
+  {term:"CHECKLIST",desc:"체크리스트 절차",phon:["Charlie","Hotel","Echo","Charlie","Kilo","Lima","India","Sierra","Tango"],category:"운항"},
+  {term:"PUSHBACK",desc:"견인차를 이용한 후진",phon:["Papa","Uniform","Sierra","Hotel","Bravo","Alpha","Charlie","Kilo"],category:"운항"},
+  {term:"BOARDING",desc:"승객 탑승",phon:["Bravo","Oscar","Alpha","Romeo","Delta","India","November","Golf"],category:"운항"},
+  {term:"GATE",desc:"탑승구",phon:["Golf","Alpha","Tango","Echo"],category:"운항"},
+  {term:"RAMP",desc:"램프 구역(지상 조업 구역)",phon:["Romeo","Alpha","Mike","Papa"],category:"운항"},
+  {term:"ILS",desc:"Instrument Landing System (계기착륙장치)",phon:["India","Lima","Sierra"],category:"운항"},
+  {term:"RNAV",desc:"Area Navigation (지역항법 절차)",phon:["Romeo","November","Alpha","Victor"],category:"운항"},
+  {term:"SID",desc:"Standard Instrument Departure",phon:["Sierra","India","Delta"],category:"운항"},
+  {term:"STAR",desc:"Standard Terminal Arrival Route",phon:["Sierra","Tango","Alpha","Romeo"],category:"운항"},
+  {term:"CLEARANCE",desc:"관제 허가",phon:["Charlie","Lima","Echo","Alpha","Romeo","Alpha","November","Charlie","Echo"],category:"운항"},
+  {term:"CONTACT",desc:"관제 기관 변경 시 교신 요청",phon:["Charlie","Oscar","November","Tango","Alpha","Charlie","Tango"],category:"운항"},
+  {term:"MONITOR",desc:"수신만 유지",phon:["Mike","Oscar","November","India","Tango","Oscar","Romeo"],category:"운항"},
+  {term:"SPEEDBIRD",desc:"영국항공 콜사인 예시",phon:["Sierra","Papa","Echo","Echo","Delta","Bravo","India","Romeo","Delta"],category:"운항"},
+  {term:"HEAVY",desc:"대형 항공기 식별",phon:["Hotel","Echo","Alpha","Victor","Yankee"],category:"운항"},
+  {term:"FLAP",desc:"플랩(양력·항력 조절 장치)",phon:["Foxtrot","Lima","Alpha","Papa"],category:"운항"},
+  {term:"SPOILER",desc:"스포일러(양력 감소 장치)",phon:["Sierra","Papa","Oscar","India","Lima","Echo","Romeo"],category:"운항"},
+  {term:"TOGA",desc:"Takeoff / Go-around 모드",phon:["Tango","Oscar","Golf","Alpha"],category:"운항"},
+  {term:"CALLSIGN",desc:"항공기 식별부호",phon:["Charlie","Alpha","Lima","Lima","Sierra","India","Golf","November"],category:"운항"},
+  {term:"CROSSWIND",desc:"횡풍",phon:["Charlie","Romeo","Oscar","Sierra","Sierra","Whiskey","India","November","Delta"],category:"운항"},
+  {term:"TAILWIND",desc:"뒷바람",phon:["Tango","Alpha","India","Lima","Whiskey","India","November","Delta"],category:"운항"},
+  {term:"HEADWIND",desc:"맞바람",phon:["Hotel","Echo","Alpha","Delta","Whiskey","India","November","Delta"],category:"운항"},
+  {term:"OVERSHOOT",desc:"활주로 초과 착륙",phon:["Oscar","Victor","Echo","Romeo","Sierra","Hotel","Oscar","Oscar","Tango"],category:"운항"},
+
+  // 정비 40개
+  {term:"TORQUE WRENCH",desc:"토크렌치 (볼트 체결 토크 관리 공구)",phon:["Tango","Oscar","Romeo","Quebec","Uniform","Echo","Whiskey","Romeo","Echo","November","Charlie","Hotel"],category:"정비"},
+  {term:"FOD",desc:"Foreign Object Debris (이물질, 이물 흡입 위험)",phon:["Foxtrot","Oscar","Delta"],category:"정비"},
+  {term:"APU",desc:"Auxiliary Power Unit (보조 동력 장치)",phon:["Alpha","Papa","Uniform"],category:"정비"},
+  {term:"MRO",desc:"Maintenance, Repair and Overhaul (정비·수리·개조)",phon:["Mike","Romeo","Oscar"],category:"정비"},
+  {term:"MEL",desc:"Minimum Equipment List (최소 장비 목록)",phon:["Mike","Echo","Lima"],category:"정비"},
+  {term:"AMM",desc:"Aircraft Maintenance Manual",phon:["Alpha","Mike","Mike"],category:"정비"},
+  {term:"IPC",desc:"Illustrated Parts Catalogue",phon:["India","Papa","Charlie"],category:"정비"},
+  {term:"NDT",desc:"Non-Destructive Testing (비파괴 검사)",phon:["November","Delta","Tango"],category:"정비"},
+  {term:"BORESCOPE",desc:"내시경 검사 장비",phon:["Bravo","Oscar","Romeo","Echo","Sierra","Charlie","Oscar","Papa","Echo"],category:"정비"},
+  {term:"JACKING",desc:"잭잉 (항공기 잭업 작업)",phon:["Juliett","Alpha","Charlie","Kilo","India","November","Golf"],category:"정비"},
+  {term:"LIFTING POINT",desc:"리프팅 포인트 (들어올림 지점)",phon:["Lima","India","Foxtrot","Tango","India","November","Golf","Papa","Oscar","India","November","Tango"],category:"정비"},
+  {term:"FUSELAGE",desc:"동체",phon:["Foxtrot","Uniform","Sierra","Echo","Lima","Alpha","Golf","Echo"],category:"정비"},
+  {term:"WING ROOT",desc:"동체와 날개가 만나는 부분",phon:["Whiskey","India","November","Golf","Romeo","Oscar","Oscar","Tango"],category:"정비"},
+  {term:"PITOT TUBE",desc:"피토관 (속도 측정 센서)",phon:["Papa","India","Tango","Oscar","Tango","Uniform","Bravo","Echo"],category:"정비"},
+  {term:"STATIC PORT",desc:"정압 포트",phon:["Sierra","Tango","Alpha","Tango","India","Charlie","Papa","Oscar","Romeo","Tango"],category:"정비"},
+  {term:"HYDRAULIC LEAK",desc:"유압 누설",phon:["Hotel","Yankee","Delta","Romeo","Alpha","Uniform","Lima","India","Charlie","Lima","Echo","Alpha","Kilo"],category:"정비"},
+  {term:"FUEL LEAK",desc:"연료 누설",phon:["Foxtrot","Uniform","Echo","Lima","Lima","Echo","Alpha","Kilo"],category:"정비"},
+  {term:"OIL FILTER",desc:"오일 필터",phon:["Oscar","India","Lima","Foxtrot","India","Lima","Tango","Echo","Romeo"],category:"정비"},
+  {term:"BRAKE PAD",desc:"브레이크 패드",phon:["Bravo","Romeo","Alpha","Kilo","Echo","Papa","Alpha","Delta"],category:"정비"},
+  {term:"LANDING GEAR",desc:"랜딩기어(착륙장치) 어셈블리",phon:["Lima","Alpha","November","Delta","India","November","Golf","Golf","Echo","Alpha","Romeo"],category:"정비"},
+  {term:"GEAR DOOR",desc:"랜딩기어 도어",phon:["Golf","Echo","Alpha","Romeo","Delta","Oscar","Oscar","Romeo"],category:"정비"},
+  {term:"CORROSION",desc:"부식 점검",phon:["Charlie","Oscar","Romeo","Romeo","Oscar","Sierra","India","Oscar","November"],category:"정비"},
+  {term:"CRACK",desc:"균열",phon:["Charlie","Romeo","Alpha","Charlie","Kilo"],category:"정비"},
+  {term:"REPAIR",desc:"수리 작업",phon:["Romeo","Echo","Papa","Alpha","India","Romeo"],category:"정비"},
+  {term:"OVERHAUL",desc:"오버홀 (분해 점검)",phon:["Oscar","Victor","Echo","Romeo","Hotel","Alpha","Uniform","Lima"],category:"정비"},
+  {term:"SERVICE BULLETIN",desc:"제작사 서비스 권고",phon:["Sierra","Echo","Romeo","Victor","India","Charlie","Echo","Bravo","Uniform","Lima","Lima","Echo","Tango","India","November"],category:"정비"},
+  {term:"AIRWORTHINESS",desc:"감항성",phon:["Alpha","India","Romeo","Whiskey","Oscar","Romeo","Tango","Hotel","India","November","Echo","Sierra","Sierra"],category:"정비"},
+  {term:"AD",desc:"Airworthiness Directive (감항성 개량 지시)",phon:["Alpha","Delta"],category:"정비"},
+  {term:"MODIFICATION",desc:"개조 작업",phon:["Mike","Oscar","Delta","India","Foxtrot","India","Charlie","Alpha","Tango","India","Oscar","November"],category:"정비"},
+  {term:"STRUCTURE",desc:"기체 구조",phon:["Sierra","Tango","Romeo","Uniform","Charlie","Tango","Uniform","Romeo","Echo"],category:"정비"},
+  {term:"RIVET",desc:"리벳",phon:["Romeo","India","Victor","Echo","Tango"],category:"정비"},
+  {term:"LOOSE ITEM",desc:"고정되지 않은 부품/물건",phon:["Lima","Oscar","Oscar","Sierra","Echo","India","Tango","Echo","Mike"],category:"정비"},
+  {term:"SAFETY WIRE",desc:"세이프티 와이어 (풀림 방지)",phon:["Sierra","Alpha","Foxtrot","Echo","Tango","Yankee","Whiskey","India","Romeo","Echo"],category:"정비"},
+  {term:"LOCKOUT TAGOUT",desc:"에너지 격리·표지 (작업 안전)",phon:["Lima","Oscar","Charlie","Kilo","Oscar","Uniform","Tango","Tango","Alpha","Golf","Oscar","Uniform","Tango"],category:"정비"},
+  {term:"ACCESS PANEL",desc:"점검 패널",phon:["Alpha","Charlie","Charlie","Echo","Sierra","Sierra","Papa","Alpha","November","Echo","Lima"],category:"정비"},
+  {term:"COWLING",desc:"엔진 카울링",phon:["Charlie","Oscar","Whiskey","Lima","India","November","Golf"],category:"정비"},
+  {term:"INLET",desc:"흡입구, 인렛 덕트",phon:["India","November","Lima","Echo","Tango"],category:"정비"},
+  {term:"EXHAUST",desc:"배기 계통",phon:["Echo","X-ray","Hotel","Alpha","Uniform","Sierra","Tango"],category:"정비"},
+  {term:"BLEED AIR",desc:"블리드 에어 (공기 추출)",phon:["Bravo","Lima","Echo","Echo","Delta","Alpha","India","Romeo"],category:"정비"},
+  {term:"OXYGEN MASK",desc:"산소 마스크",phon:["Oscar","X-ray","Yankee","Golf","Echo","November","Mike","Alpha","Sierra","Kilo"],category:"정비"},
+  {term:"EMERGENCY LIGHT",desc:"비상 조명",phon:["Echo","Mike","Echo","Romeo","Golf","Echo","November","Charlie","Yankee","Lima","India","Golf","Hotel","Tango"],category:"정비"}
+];
+
+/* ===== 3. DOM ===== */
+const els = {
+  mode: document.getElementById('mode'),
+  rate: document.getElementById('rate'),
+  rateLabel: document.getElementById('rateLabel'),
+  noiseToggle: document.getElementById('noiseToggle'),
+  startBtn: document.getElementById('startBtn'),
+  resetBtn: document.getElementById('resetBtn'),
+  speakBtn: document.getElementById('speakBtn'),
+  question: document.getElementById('question'),
+  subInfo: document.getElementById('subInfo'),
+  promptType: document.getElementById('promptType'),
+  categoryLabel: document.getElementById('categoryLabel'),
+  answer: document.getElementById('answer'),
+  submitBtn: document.getElementById('submitBtn'),
+  feedback: document.getElementById('feedback'),
+  score: document.getElementById('score'),
+  tries: document.getElementById('tries'),
+  timer: document.getElementById('timer'),
+  table: document.getElementById('table'),
+  combo: document.getElementById('combo')
+};
+
+/* ===== 4. 상태 ===== */
+let current = null;     // alpha: [symbol, word], avi: obj, code: {code,phon}
+let currentKind = null; // "alpha" | "avi" | "code"
+let sc = 0, tr = 0, combo = 0;
+let timerId = null, remain = 60;
+let audioCtx = null, noiseNode = null, noiseGain = null;
+
+/* ===== 5. 유틸 ===== */
+function normalize(s){
+  return s.trim().toLowerCase().replace(/\s+/g,'').replace(/-/g,'');
+}
+function randomItem(arr){
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+function makeCode(){
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let len = 3 + Math.floor(Math.random()*3); // 3~5
+  let code = "";
+  while(true){
+    code = "";
+    let hasL=false,hasD=false;
+    for(let i=0;i<len;i++){
+      const c = chars[Math.floor(Math.random()*chars.length)];
+      code += c;
+      if(c>="A"&&c<="Z") hasL=true; else hasD=true;
+    }
+    if(hasL&&hasD) break;
+  }
+  return code;
+}
+function codeToPhonArray(code){
+  const arr=[];
+  for(const ch of code){
+    const w = PHONETIC_MAP[ch];
+    if(w) arr.push(w);
+  }
+  return arr;
+}
+
+/* ===== 6. 테이블 출력 ===== */
+function renderTable(){
+  let h='<table><tr><th style="width:50px;">기호</th><th>포네틱</th><th>비고</th></tr>';
+  PHONETIC.forEach(([L,W])=>{
+    const note=/[0-9]/.test(L)?"숫자 포네틱":"알파벳 포네틱";
+    h+=`<tr><td>${L}</td><td>${W}</td><td>${note}</td></tr>`;
+  });
+  h+='</table>';
+  h+='<table style="margin-top:8px;"><tr><th style="width:70px;">용어</th><th>포네틱</th><th style="width:60px;">분야</th><th>설명</th></tr>';
+  AVIATION_TERMS.forEach(t=>{
+    h+=`<tr><td>${t.term}</td><td>${t.phon.join(' ')}</td><td><span class="tag">${t.category}</span></td><td>${t.desc}</td></tr>`;
+  });
+  h+='</table>';
+  els.table.innerHTML=h;
+}
+renderTable();
+
+/* ===== 7. 문제 출제 ===== */
+function setQuestion(){
+  const mode = els.mode.value;
+  els.feedback.textContent='';
+  els.answer.value='';
+  els.answer.focus();
+  els.subInfo.textContent='';
+  els.categoryLabel.textContent='–';
+
+  if(mode.startsWith('alpha')){
+    currentKind='alpha';
+    current=randomItem(PHONETIC);
+    els.categoryLabel.textContent='알파벳/숫자';
+  } else if(mode.startsWith('avi')){
+    currentKind='avi';
+    current=randomItem(AVIATION_TERMS);
+    els.categoryLabel.textContent=current.category;
+  } else if(mode.startsWith('code')){
+    currentKind='code';
+    const codeStr=makeCode();
+    const phonArr=codeToPhonArray(codeStr);
+    current={code:codeStr,phon:phonArr};
+    els.categoryLabel.textContent='코드(문자+숫자)';
+  }
+
+  if(mode==="alphaWordToLetter"){
+    els.promptType.textContent='알파벳/숫자: 단어 → 기호';
+    els.question.textContent=current[1];
+    els.question.dataset.type='aw2l';
+  } else if(mode==="alphaLetterToWord"){
+    els.promptType.textContent='알파벳/숫자: 기호 → 단어';
+    els.question.textContent=current[0];
+    els.question.dataset.type='al2w';
+  } else if(mode==="alphaListening"){
+    els.promptType.textContent='알파벳/숫자: 듣기';
+    els.question.textContent='🎧 음성을 듣고 기호 또는 단어를 입력하세요';
+    els.question.dataset.type='alist';
+    speakCurrent();
+  } else if(mode==="alphaSpeed"){
+    els.promptType.textContent='알파벳/숫자: 스피드 (60초)';
+    if(!timerId) startTimer();
+    const r=Math.random();
+    if(r<0.33){
+      els.question.textContent=current[1];
+      els.question.dataset.type='aw2l';
+    }else if(r<0.66){
+      els.question.textContent=current[0];
+      els.question.dataset.type='al2w';
+    }else{
+      els.question.textContent='🎧 음성을 듣고 정답';
+      els.question.dataset.type='alist';
+      speakCurrent();
+    }
+  }
+  else if(mode==="codeSymbolToPhon"){
+    els.promptType.textContent='코드: 코드 → 포네틱';
+    els.question.textContent=current.code;
+    els.question.dataset.type='code_s2p';
+  } else if(mode==="codePhonToSymbol"){
+    els.promptType.textContent='코드: 포네틱 → 코드';
+    els.question.textContent=current.phon.join(' ');
+    els.question.dataset.type='code_p2s';
+  } else if(mode==="codeListening"){
+    els.promptType.textContent='코드: 듣기';
+    els.question.textContent='🎧 포네틱을 듣고 코드(문자+숫자)를 입력하세요';
+    els.question.dataset.type='code_listen';
+    speakCurrent();
+  } else if(mode==="codeSpeed"){
+    els.promptType.textContent='코드: 스피드 (60초)';
+    if(!timerId) startTimer();
+    const r=Math.random();
+    if(r<0.33){
+      els.question.textContent=current.code;
+      els.question.dataset.type='code_s2p';
+    }else if(r<0.66){
+      els.question.textContent=current.phon.join(' ');
+      els.question.dataset.type='code_p2s';
+    }else{
+      els.question.textContent='🎧 포네틱 듣고 코드 입력';
+      els.question.dataset.type='code_listen';
+      speakCurrent();
+    }
+  }
+  else if(mode==="aviTermToPhon"){
+    els.promptType.textContent='항공(운항·정비): 용어 → 포네틱';
+    els.question.textContent=current.term;
+    els.question.dataset.type='t2p';
+    els.subInfo.textContent=current.desc;
+  } else if(mode==="aviPhonToTerm"){
+    els.promptType.textContent='항공(운항·정비): 포네틱 → 용어';
+    els.question.textContent=current.phon.join(' ');
+    els.question.dataset.type='p2t';
+    els.subInfo.textContent=current.desc;
+  } else if(mode==="aviListening"){
+    els.promptType.textContent='항공(운항·정비): 듣기';
+    els.question.textContent='🎧 포네틱을 듣고 영어 용어를 입력하세요';
+    els.question.dataset.type='avi_listen_term';
+    els.subInfo.textContent=current.desc;
+    speakCurrent();
+  } else if(mode==="aviationSpeed"){
+    els.promptType.textContent='항공(운항·정비): 스피드 (60초)';
+    if(!timerId) startTimer();
+    const r=Math.random();
+    if(r<0.33){
+      els.question.textContent=current.term;
+      els.question.dataset.type='t2p';
+    }else if(r<0.66){
+      els.question.textContent=current.phon.join(' ');
+      els.question.dataset.type='p2t';
+    }else{
+      els.question.textContent='🎧 포네틱을 듣고 용어 입력';
+      els.question.dataset.type='avi_listen_term';
+      speakCurrent();
+    }
+    els.subInfo.textContent=current.desc;
+  }
+}
+
+/* ===== 8. 채점 ===== */
+function checkAnswer(){
+  if(!current) return;
+  const mode=els.mode.value;
+  const t=els.question.dataset.type||'';
+  const raw=els.answer.value;
+  const user=normalize(raw);
+  tr++;
+
+  let ok=false, correct='';
+
+  if(currentKind==='alpha'){
+    const sym=current[0], word=current[1];
+    if(t==='aw2l'){ correct=sym; ok=(user===normalize(sym)); }
+    else if(t==='al2w'){ correct=word; ok=(user===normalize(word)); }
+    else if(t==='alist'){ correct=sym+' / '+word; ok=(user===normalize(sym)||user===normalize(word)); }
+  } else if(currentKind==='code'){
+    if(t==='code_s2p'){ correct=current.phon.join(' '); ok=(user===normalize(correct)); }
+    else if(t==='code_p2s' || t==='code_listen'){ correct=current.code; ok=(user===normalize(correct)); }
+  } else if(currentKind==='avi'){
+    if(t==='t2p'){ correct=current.phon.join(' '); ok=(user===normalize(correct)); }
+    else if(t==='p2t' || t==='avi_listen_term'){ correct=current.term; ok=(user===normalize(correct)); }
+  }
+
+  if(ok){
+    combo++;
+    let add=1;
+    if((mode==='alphaSpeed'||mode==='aviationSpeed'||mode==='codeSpeed') && combo>=3) add=2;
+    sc+=add;
+
+    let display='';
+    if(currentKind==='alpha') display=`${current[0]} = ${current[1]}`;
+    else if(currentKind==='code') display=`${current.code} = ${current.phon.join(' ')}`;
+    else display=`${current.term} = ${current.phon.join(' ')}`;
+
+    els.feedback.innerHTML=`<span class="ok">정답! (+${add})</span> ${display}`;
+  } else {
+    combo=0;
+    let d='';
+    if(currentKind==='alpha'){
+      d=`${current[0]} = ${current[1]}`;
+    } else if(currentKind==='code'){
+      if(t==='code_s2p') d=`${current.code} → ${current.phon.join(' ')}`;
+      else d=`${current.phon.join(' ')} → ${current.code}`;
+    } else {
+      if(t==='t2p' || t==='avi_listen_term') d=`${current.term} → ${current.phon.join(' ')}`;
+      else if(t==='p2t') d=`${current.phon.join(' ')} → ${current.term}`;
+      else d=`${current.term} = ${current.phon.join(' ')}`;
+    }
+    els.feedback.innerHTML=`<span class="bad">오답</span> 정답: ${d} (입력: ${raw || '∅'})`;
+  }
+
+  els.score.textContent=sc;
+  els.tries.textContent=tr;
+  els.combo.textContent=combo>=2?`연속 정답 ×${combo}`:'';
+
+  if((mode==='alphaSpeed'||mode==='aviationSpeed'||mode==='codeSpeed') && !timerId) return;
+  setQuestion();
+}
+
+/* ===== 9. 타이머 ===== */
+function startTimer(){
+  remain=60;
+  els.timer.textContent=`⏱ ${remain}`;
+  timerId=setInterval(()=>{
+    remain--;
+    els.timer.textContent=`⏱ ${remain}`;
+    if(remain<=0){
+      clearInterval(timerId);
+      timerId=null;
+      els.question.textContent=`⏹ 종료! 점수 ${sc} / 시도 ${tr}`;
+      els.subInfo.textContent='';
+      els.feedback.innerHTML='다시 하려면 "시작 / 다음" 버튼을 누르세요.';
+    }
+  },1000);
+}
+
+/* ===== 10. TTS & 노이즈 ===== */
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=parseFloat(els.rate.value);
+  u.lang='en-US';
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+function ensureAudio(){
+  if(audioCtx) return;
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const bufferSize=2*audioCtx.sampleRate;
+  const noiseBuffer=audioCtx.createBuffer(1,bufferSize,audioCtx.sampleRate);
+  const output=noiseBuffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++){ output[i]=Math.random()*2-1; }
+  noiseNode=audioCtx.createBufferSource();
+  noiseNode.buffer=noiseBuffer;
+  noiseNode.loop=true;
+  noiseGain=audioCtx.createGain();
+  noiseGain.gain.value=0.0;
+  noiseNode.connect(noiseGain).connect(audioCtx.destination);
+  noiseNode.start();
+}
+function playNoise(){
+  if(!els.noiseToggle.checked) return;
+  ensureAudio();
+  noiseGain.gain.setTargetAtTime(0.18,audioCtx.currentTime,0.01);
+  setTimeout(()=>{ noiseGain.gain.setTargetAtTime(0.0001,audioCtx.currentTime,0.03); },600);
+}
+function speakCurrent(){
+  if(!current) return;
+  if(currentKind==='alpha'){
+    const [L,W]=current;
+    const text=Math.random()<0.5 ? W : `${W}. Symbol ${L}`;
+    playNoise(); speak(text);
+  } else if(currentKind==='code'){
+    const spelled=current.code.split('').join(' ');
+    const text=`${current.phon.join(', ')}. Code ${spelled}`;
+    playNoise(); speak(text);
+  } else {
+    const text=`${current.term}. ${current.phon.join(', ')}`;
+    playNoise(); speak(text);
+  }
+}
+
+/* ===== 11. 리셋 & 이벤트 ===== */
+function resetAll(){
+  sc=0;tr=0;combo=0;
+  els.score.textContent='0';
+  els.tries.textContent='0';
+  els.combo.textContent='';
+  els.feedback.textContent='';
+  els.question.textContent='시작 버튼을 눌러 주세요';
+  els.subInfo.textContent='';
+  els.categoryLabel.textContent='–';
+  if(timerId){ clearInterval(timerId); timerId=null; }
+  els.timer.textContent='⏱ 60';
+}
+els.startBtn.addEventListener('click',setQuestion);
+els.resetBtn.addEventListener('click',resetAll);
+els.submitBtn.addEventListener('click',checkAnswer);
+els.answer.addEventListener('keydown',e=>{ if(e.key==='Enter') checkAnswer(); });
+els.speakBtn.addEventListener('click',speakCurrent);
+els.rate.addEventListener('input',()=>{ els.rateLabel.textContent=els.rate.value+'x'; });
+</script>
+</body>
+</html>
